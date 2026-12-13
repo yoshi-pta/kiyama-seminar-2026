@@ -658,15 +658,29 @@
 <style>
   html.closed .when-open{display:none !important}
   html:not(.closed) .when-closed{display:none !important}
+  html.ended .when-before{display:none !important}
+  html:not(.ended) .when-ended{display:none !important}
+  html.day .when-eve{display:none !important}
+  html:not(.day) .when-day{display:none !important}
+  .guide-h{margin:1.4rem 0 .3rem;font-weight:700}
 </style>
 <script>
-  // 2026-12-14 0:00（日本時間）に「受付終了」の表示へ自動で切り替える
+  // 日本時間で自動切替：12/14 0:00 受付終了（closed）／12/16 0:00 当日（closed＋day）／12/16 12:00 終演後（closed＋ended）
+  // 事前の見た目の確認：?preview=closed ／ ?preview=day ／ ?preview=ended
   (function(){
     var CLOSE_AT = Date.parse('2026-12-14T00:00:00+09:00');
-    var preview = /[?&]preview=closed(&|$)/.test(location.search);
+    var DAY_AT   = Date.parse('2026-12-16T00:00:00+09:00');
+    var END_AT   = Date.parse('2026-12-16T12:00:00+09:00');
+    var m = /[?&]preview=(closed|day|ended)(&|$)/.exec(location.search);
+    var preview = m ? m[1] : '';
+    var root = document.documentElement.classList;
     function check(){
-      if (preview || Date.now() >= CLOSE_AT) document.documentElement.classList.add('closed');
-      else setTimeout(check, 30000);
+      var now = Date.now();
+      var ended = preview === 'ended' || (!preview && now >= END_AT);
+      if (preview || now >= CLOSE_AT) root.add('closed');
+      if (preview === 'day' || (!preview && now >= DAY_AT)) root.add('day');
+      if (ended) root.add('ended');
+      else if (!preview) setTimeout(check, 30000);
     }
     check();
   })();
@@ -684,7 +698,7 @@
         </div>
 
         <div class="ticket-body">
-          <span class="kicker when-open">キャンセル待ち 受付中</span><span class="kicker when-closed">お申し込み受付終了</span>
+          <span class="kicker when-open">キャンセル待ち 受付中</span><span class="kicker when-closed when-before">お申し込み受付終了</span><span class="kicker when-ended">講演会は終了しました</span>
 
           <div class="date-row" aria-label="12月16日 水曜日">
             <span class="date-big">12.16</span>
@@ -693,7 +707,8 @@
               <span>10:00 〜 11:30</span>
             </div>
           </div>
-          <p class="venue">新百合トゥエンティワンホール（新百合ヶ丘駅前）</p>
+          <p class="venue when-closed when-before">受付開始 9:30／開場 9:45／開演 10:00</p>
+          <p class="venue">新百合トゥエンティワンホール（新百合ヶ丘駅前・地下2階）</p>
 
           <h1 class="headline">
             <small>教育講演（講演＋ミニライブ・講師 木山裕策さん）</small>
@@ -712,7 +727,7 @@
 
           <div class="badges">
             <span class="badge free">入場無料</span>
-            <span class="badge">麻生区にお住まい・ご勤務の皆様が参加可能</span>
+            <span class="badge when-open">麻生区にお住まい・ご勤務の皆様が参加可能</span>
           </div>
           <p class="orgs"><span><b>主催</b>麻生区PTA協議会</span><span><b>共催</b>麻生区地域教育会議</span><span><b>後援</b>川崎市PTA連絡協議会</span></p>
         </div>
@@ -721,15 +736,20 @@
 
         <div class="stub">
           <p class="stub-note">
-            <span class="when-open">参加費無料<br>追加抽選（2回目）は<b>12月5日（土）20:00に締め切りました</b>。<br>結果は12月7日（月）ごろメールでお知らせします。<br><b>キャンセル待ち</b>のお申し込みを<b>12月13日（日）まで</b>受け付けています。<br><small>※お席はほぼ埋まっています。キャンセルなどで空席が出た場合に、お申し込み順にメールでご連絡します（12月14日（月）ごろまで）。</small></span><span class="when-closed"><b>お申し込みの受付は終了しました。</b><br>たくさんの皆さんのお申込みを頂きました。ありがとうございます。<br><small>※キャンセル待ちの方には、空席が出た場合に、お申し込み順にメールでご連絡します（12月14日（月）ごろまで）。</small></span>
+            <span class="when-open">参加費無料<br>追加抽選（2回目）は<b>12月5日（土）20:00に締め切りました</b>。<br><b>キャンセル待ち</b>のお申し込みを<b>12月13日（日）まで</b>受け付けています。<br><small>※お席はほぼ埋まっています。キャンセルなどで空席が出た場合に、お申し込み順に、人数分のお席をご用意できる方からメールでご連絡します（12月14日（月）ごろまで）。</small></span><span class="when-closed when-before"><b>お申し込みの受付は終了しました。</b><br>たくさんの皆さんのお申込みを頂きました。ありがとうございます。<br><b>ご参加の方は、入場券をお一人1枚ご用意ください。</b><br><small class="when-eve">※キャンセル待ちの方には、空席が出た場合に、お申し込み順に、人数分のお席をご用意できる方からメールでご連絡します（12月14日（月）ごろまで）。</small></span><span class="when-ended"><b>講演会は終了しました。</b><br>ご来場いただいた皆様、ご協賛・ご寄付・運営でお力添えをいただいた皆様、ありがとうございました。</span>
           </p>
           <div>
             <a class="cta when-open" href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec">
               <span><i class="nw">キャンセル待ちを申し込む</i><small><span class="nw">（無料・</span><span class="nw">入力は約1分）</span></small></span>
               <span class="arrow">→</span>
             </a>
-            <p class="cta-note"><a href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1"><b>結果が届かない方・変更・キャンセルはこちら</b></a>（受付番号とメールアドレスで、本人専用リンクと入場券をお送りします）<span class="when-open"><br>※キャンセル待ちは、送信後すぐに受付番号つきの確認メールが届きます。</span></p>
-            <p class="support-link">この講演会を支える —<br>■<a href="kifu.html">ご寄付はこちら</a><br>■<a href="kyosan.html">ご協賛はこちら</a></p>
+            <a class="cta when-closed when-before" href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1">
+              <span class="when-eve"><i class="nw">入場券の再送・</i><i class="nw">変更・キャンセル</i></span><span class="when-day">入場券の再送</span>
+              <span class="arrow">→</span>
+            </a>
+            <p class="cta-note when-closed when-before">受付番号とお申し込み時のメールアドレスを入力してください。<br><span class="when-eve">変更・キャンセルは12月15日（火）まで、</span>入場券の再送は12月16日（水）11:30まで受け付けます。<br><a href="#guide"><b>当日のご案内（入場券・時刻・座席）はこちら ↓</b></a></p>
+            <p class="cta-note when-open"><a href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1"><b>入場券が届かない方・変更・キャンセルはこちら</b></a>（受付番号とメールアドレスで、本人専用リンクと入場券をお送りします）<br>※キャンセル待ちは、送信後すぐに受付番号つきの確認メールが届きます。</p>
+            <p class="support-link">この講演会を支える —<br>■<a href="kifu.html">ご寄付はこちら</a><span class="when-open"><br>■<a href="kyosan.html">ご協賛はこちら</a></span></p>
           </div>
         </div>
       </article>
@@ -750,7 +770,7 @@
       <p class="lead reveal">子どもと関わる、すべての大人へ。</p>
       <p class="reveal">自分で考え、自分で選び、自分の人生を歩める人になってほしい。そう願うとき、親は子どもとどう向き合えばいいのでしょうか。ヒット曲「home」で知られる木山裕策さんは、4人のお子さんを育ててきたお父さんでもあります。30年間の子育てで大切にしてきたことを、お話しいただきます。</p>
       <p class="reveal">「こうすればうまくいく」という教科書どおりの答えではなく、一人の父親が経験し、考え、実践してきたこと。子育てに正解はないからこそ、これからの親子のあり方を、一緒に考えてみませんか。</p>
-      <p class="reveal">PTA会員の方はもちろん、麻生区にお住まい・ご勤務の皆様が参加可能です。</p>
+      <p class="reveal when-open">PTA会員の方はもちろん、麻生区にお住まい・ご勤務の皆様が参加可能です。</p>
       <div class="audience reveal">
         <p class="audience-title">こんな方におすすめです</p>
         <ul>
@@ -828,40 +848,52 @@
         <li><span class="n">2</span><div><b>ミニライブ（11:00〜11:30）</b><span>会場で、木山さんの素晴らしい生の声が聴けます！</span></div></li>
       </ol>
       <dl class="facts reveal">
-        <dt>日時</dt><dd><b>令和8年12月16日（水）10:00〜11:30</b>　講演60分＋ミニライブ30分<br><span class="note"><span class="when-open">追加抽選は12月5日（土）に締め切りました。キャンセル待ちは、このページの「キャンセル待ちを申し込む」ボタンから（12月13日（日）まで）</span><span class="when-closed">お申し込みの受付は終了しました</span></span></dd>
-        <dt>会場</dt><dd><b>新百合トゥエンティワンホール</b><br><span class="note">小田急線 新百合ヶ丘駅 すぐ</span></dd>
-        <dt>対象</dt><dd>麻生区にお住まい・ご勤務の皆様が参加可能です</dd>
+        <dt>日時</dt><dd><b>令和8年12月16日（水）10:00〜11:30</b>　講演60分＋ミニライブ30分<br><span class="note"><span class="when-open">追加抽選は12月5日（土）に締め切りました。キャンセル待ちは、このページの「キャンセル待ちを申し込む」ボタンから（12月13日（日）まで）</span><span class="when-closed when-before">受付開始 9:30／開場 9:45。お申し込みの受付は終了しました</span><span class="when-ended">講演会は終了しました</span></span></dd>
+        <dt>会場</dt><dd><b>新百合トゥエンティワンホール</b><br><span class="note">小田急線 新百合ヶ丘駅 すぐ・地下2階</span></dd>
+        <dt class="when-open">対象</dt><dd class="when-open">麻生区にお住まい・ご勤務の皆様が参加可能です</dd>
         <dt>参加費</dt><dd><b>無料</b></dd>
         <dt>主催</dt><dd>麻生区PTA協議会</dd>
         <dt>共催</dt><dd>麻生区地域教育会議</dd>
-        <dt>後援</dt><dd>川崎市PTA連絡協議会<br><span class="note">※ご協賛をご希望の方は <a href="kyosan.html">こちら</a></span></dd>
+        <dt>後援</dt><dd>川崎市PTA連絡協議会<br><span class="note when-open">※ご協賛をご希望の方は <a href="kyosan.html">こちら</a></span></dd>
       </dl>
     </div>
   </section>
 
   <section class="wl">
     <div class="wrap">
-      <p class="eyebrow reveal">How to apply</p>
-      <h2 class="reveal">お申し込みについて</h2>
+      <p class="eyebrow reveal"><span class="when-open">How to apply</span><span class="when-closed">Information</span></p>
+      <h2 class="reveal" id="guide"><span class="when-open">お申し込みについて</span><span class="when-closed when-before">ご参加の皆様へ</span><span class="when-ended">ご来場ありがとうございました</span></h2>
       <div class="wl-box reveal">
         <div class="when-open"><p><b>現在は、キャンセル待ちのお申し込みを受け付けています。</b><br>参加費は無料です。麻生区にお住まい・ご勤務の皆様が参加可能です。</p>
-        <p>1回目の抽選は11月29日（日）、追加抽選（2回目）は12月5日（土）20:00に締め切りました。追加抽選の結果は、12月7日（月）ごろメールでお知らせします。</p>
-        <p><span class="seats">キャンセル待ち受付（12月13日（日）まで）</span><br>お席はほぼ埋まっています。キャンセルなどで空席が出た場合に、追加抽選のキャンセル待ちの方の後に、お申し込み順でメールでご連絡します（12月14日（月）ごろまで）。仮の受付番号をお送りし、お席をご用意できた場合はその番号が入場番号になります。ご連絡がない場合は、お席をご用意できなかったものとご了承ください。</p>
-        <p>ご家族でご参加の場合は、人数をまとめて1件でお申し込みください。</p></div><div class="when-closed"><p><b>お申し込みの受付は終了しました。</b><br>たくさんの皆さんのお申込みを頂きました。ありがとうございます。</p><p>ご参加が決まっている方は、メールでお送りした入場券をお持ちのうえ、12月16日（水）に新百合トゥエンティワンホールへお越しください。開演は10:00です。</p><p>キャンセル待ちの方には、空席が出た場合に、お申し込み順にメールでご連絡します（12月14日（月）ごろまで）。ご連絡がない場合は、お席をご用意できなかったものとご了承ください。</p></div>
+        <p>1回目の抽選は11月29日（日）、追加抽選（2回目）は12月5日（土）20:00に締め切りました。</p>
+        <p><span class="seats">キャンセル待ち受付（12月13日（日）まで）</span><br>お席はほぼ埋まっています。キャンセルなどで空席が出た場合に、お申し込み順に、人数分のお席をご用意できる方からメールでご連絡します（12月14日（月）ごろまで）。仮の受付番号をお送りし、お席をご用意できた場合は、入場券をメールでお送りします。ご連絡がない場合は、お席をご用意できなかったものとご了承ください。</p>
+        <p>ご家族でご参加の場合は、人数をまとめて1件でお申し込みください。</p></div><div class="when-closed when-before">
+        <p class="guide-h">入場券をご用意ください</p>
+        <p>入場券は、お一人1枚です（お子さんも1枚ずつ必要です）。印刷してお持ちください。印刷が難しい場合は、スマートフォンの画面でも受け付けます。会場は地下のため、電波が入りにくいことがあります。スマートフォンの方は、事前に保存し、会場へ下りる前に画面を開いておいてください。</p>
+        <p class="guide-h">当日の時刻と座席</p>
+        <p>12月16日（水）　受付開始 9:30／開場 9:45／開演 10:00（11:30 終了予定）<br>座席は自由席です。受付がお済みの方から順にご案内します。準備の都合で、開場が少し遅れることがあります。</p>
+        <p class="guide-h">入場券が届かない・開けない方</p>
+        <p><a href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1">入場券の再送・変更・キャンセルのページ</a> で受付番号とお申し込み時のメールアドレスを入力し、送信してください。登録済みのメールアドレスへ入場券をお送りします。<br><b>届かない場合も、ご参加が決まっている方は、そのまま会場へお越しください。</b>サポートデスクでお名前を確認します。<br>受付番号が分からない場合は、お名前を添えて、下のお問い合わせ先までご連絡ください。</p>
+        <p class="guide-h">行けなくなった・人数が減る場合</p>
+        <p><span class="when-eve">12月15日（火）までに、<a href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1">同じページ</a> で受付番号とメールアドレスを入力してください。お手続き用のリンクがメールで届きますので、そのリンクからお手続きください。入場券のメールにあるリンクが開けなかった方も、こちらをお使いください。人数を増やすことはできません。<br>当日になって行けなくなった場合や人数が減る場合は、</span><span class="when-day">ページでの受付は終了しました。行けなくなった場合や人数が減る場合は、</span>下のお問い合わせ先までメールでお知らせください。</p>
+        <p class="guide-h">キャンセル待ちの方</p>
+        <p>空席が出た場合に、お申し込み順に、人数分のお席をご用意できる方からメールでご連絡します（12月14日（月）ごろまで）。ご連絡がない場合は、お席をご用意できなかったものとご了承ください。</p>
+        <p>お問い合わせ：<span class="mail" data-u="seijin" data-d="asaokupta.org"></span></p>
+        </div><div class="when-ended"><p>講演会「『自分で考える力』を育てるために、親ができること」は、終了しました。ご来場いただいた皆様、ありがとうございました。</p></div>
       </div>
       <ol class="wl-steps reveal when-open">
         <li><span class="dot">1</span><div><b>申込フォームに入力（約1分）</b><span>お名前・ふりがな・メールアドレス・ご参加の人数（大人・お子さん）・お立場などを入力して送信します。お子さんの学校名、配慮が必要なこと、木山さんへのメッセージや運営への一言は任意です。</span></div></li>
-        <li><span class="dot">2</span><div><b>確認メールが届く</b><span>送信後すぐに、申し込み内容と受付番号をメールでお送りします。<b>受付番号は、当日入場の際に必要になります。</b>仮の受付番号（C-001 など）をお送りし、お席をご用意できた場合はその番号が入場番号になります。携帯電話会社のメールアドレス（docomo・au・SoftBank など）は届かないことがあります。届かないときは、迷惑メールフォルダもご確認ください。</span></div></li>
-        <li><span class="dot">3</span><div><b>12月16日（水）、会場へ</b><span>開演は10:00です。参加確定・当選・繰り上げの方は、受付番号をお知らせのうえ、新百合トゥエンティワンホールへお越しください。</span></div></li>
+        <li><span class="dot">2</span><div><b>確認メールが届く</b><span>送信後すぐに、申し込み内容と受付番号をメールでお送りします。仮の受付番号（C-001 など）をお送りし、お席をご用意できた場合は、入場券をメールでお送りします。携帯電話会社のメールアドレス（docomo・au・SoftBank など）は届かないことがあります。届かないときは、迷惑メールフォルダもご確認ください。</span></div></li>
+        <li><span class="dot">3</span><div><b>12月16日（水）、会場へ</b><span>開演は10:00です。お席をご用意できた方は、メールでお送りする入場券をお持ちのうえ、新百合トゥエンティワンホールへお越しください。</span></div></li>
       </ol>
-      <ul class="wl-assure reveal">
+      <ul class="wl-assure reveal when-open">
         <li>人数の変更やキャンセルは、確認メールにある本人専用リンクからお手続きください（12月15日（火）まで）。人数を増やすことはできません（減らすことはできます）。確認メールが手元にない場合は <a href="https://script.google.com/macros/s/AKfycbzylNK9RdxM_s_B0NS7odNc0DPs4g0RNmyUXq5mS5ZqCGCpOcBOGNRmhdzDiV6Il-8KGQ/exec?cancel=1">変更・キャンセルのページ</a> で受付番号とメールアドレスを入力すると、本人専用リンクをお送りします</li>
         <li>いただいた情報は、この講演会の運営とご連絡にのみ使います</li>
       </ul>
     </div>
   </section>
 
-  <section id="uketsuke" class="form">
+  <section id="uketsuke" class="form when-open">
     <div class="wrap">
       <p class="eyebrow reveal">Box office</p>
       <h2 class="reveal">受付窓口</h2>
@@ -897,16 +929,16 @@
         <li>株式会社Grow With</li>
         <li>有限会社ミリオンドリーム</li>
       </ul>
-      <p class="thanks-note">ご協賛は引き続き受け付けております。<a href="kyosan.html">ご協賛のお願いのページ</a> をご覧ください。</p>
+      <p class="thanks-note when-open">ご協賛は引き続き受け付けております。<a href="kyosan.html">ご協賛のお願いのページ</a> をご覧ください。</p>
     </section>
     <p class="org">麻生区PTA協議会</p>
     <dl>
       <dt>所在地</dt><dd>〒215-0004　川崎市麻生区万福寺1-5-2　麻生市民館内</dd>
-      <dt>連絡先</dt><dd><span class="mail" data-u="seijin" data-d="asaokupta.org"></span><br>※電話窓口は設けておりません。お問い合わせには、48時間以内にご返信いたします。</dd>
+      <dt>連絡先</dt><dd><span class="mail" data-u="seijin" data-d="asaokupta.org"></span><br>※電話窓口は設けておりません。<span class="when-open">お問い合わせには、48時間以内にご返信いたします。</span></dd>
     </dl>
     <div class="links">
       <a href="kifu.html">この講演会を支える（ご寄付のお願い・申し込み不要）</a>
-      <a href="kyosan.html">ご協賛のお願い（協賛者様名の掲載あり）</a>
+      <a class="when-open" href="kyosan.html">ご協賛のお願い（協賛者様名の掲載あり）</a>
       <a href="https://asaokupta.wixsite.com/asaokupta" target="_blank" rel="noopener">麻生区PTA協議会 ホームページ</a>
     </div>
   </div>
